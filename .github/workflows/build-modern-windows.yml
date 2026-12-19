@@ -1,0 +1,36 @@
+name: Build v2rayN Modern (Windows x64)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ master, main ]
+    paths:
+      - 'v2rayN/v2rayN.Desktop/Assets/**'
+      - '.github/workflows/build-modern-windows.yml'
+
+jobs:
+  build-win-x64:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Publish v2rayN.Desktop (Windows x64)
+        run: |
+          dotnet publish v2rayN/v2rayN.Desktop/v2rayN.Desktop.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained false `
+            -p:PublishSingleFile=false `
+            -o publish/v2rayN-Modern-win-x64
+
+      - name: Upload Windows Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: v2rayN-Modern-win-x64
+          path: publish/v2rayN-Modern-win-x64
